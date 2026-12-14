@@ -245,11 +245,12 @@ const CFG = {
     sig: 'With warmth, from all of us',
   },
   languages: ['en', 'ru'],
+  obstacles: false,          // storm clouds and icy peaks on the path (off = simple path)
 };
 const T = {
   lead: { en: 'The magical Christmas', ru: 'Волшебное рождественское' },
   title: { en: 'Journey', ru: 'Путешествие' },
-  text: { en: "Guide Santa's sleigh above the clouds, fill it with gifts on the way and land on the roof of the house where Christmas is waiting. Mind the storms and icy peaks.", ru: 'Проведите сани Санты над облаками, наполните их подарками и посадите их на крышу дома, где ждут Рождество. Берегитесь бурь и ледяных скал.' },
+  text: { en: "Guide Santa's sleigh above the clouds, fill it with gifts on the way and land on the roof of the house where Christmas is waiting. A snowstorm waits on the way.", ru: 'Проведите сани Санты над облаками, наполните их подарками и посадите их на крышу дома, где ждут Рождество. По пути вас ждёт снежная буря.' },
   start: { en: 'Start your journey', ru: 'Начать путешествие' },
   gifts: { en: 'Gifts', ru: 'Подарки' },
   hold: { en: 'Press space', ru: 'Нажмите пробел' },
@@ -409,13 +410,13 @@ function emit(P, x, y, z, vx, vy, vz, life = 1) {
 }
 
 /* ================= WORLD ================= */
-const L = 150, SPEED = 2.6;
+const L = 96, SPEED = 2.6;
 const SW = 0.82;                     // sleigh plane width (world units): small, like the Cartier airship
 const SH = SW * 752 / 1344;
 const GIFT = 0.3;                    // gift size on the path
 const W = { visW: 11, visH: 6.3 };
 const S = { phase: 'loading', t: 0, hold: false, y: 0.6, vy: 0, inv: 0, total: 0, arriveT: 0, camX: 0, failT: 0, failKind: '', grace: 0, gust: 0, gustT: 0, sf: 0, inStorm: false, flash: 0 };
-const STORM_A = 68, STORM_B = 104;
+const STORM_A = 46, STORM_B = 66;
 const HOUSE_X = L + 2.6, ROOF = new THREE.Vector2(), LAND = { x0: 0, y0: 0 };
 let standM, deerVideo, blizzard, trail, sky, rig, sleighM, reindeerM, rigGlow, tree, treeGlow, sparks, snow;
 let giftTex = [], gifts = [], obstacles = [], clouds = [], cargo = [], falling = [];
@@ -472,7 +473,7 @@ async function build() {
   const stormT = tex(stormI), spireT = tex(spireI), coolG = coolGlowTex(), bolts = [boltTex(3), boltTex(11), boltTex(29)];
   const orr = mulberry(77);
   let ox = 22, k = 0;
-  while (ox < L - 12) {
+  while (CFG.obstacles && ox < L - 12) {
     if (k % 2 === 0) {
       const w = 2.0 + orr() * 0.6, h = w * stormI.height / stormI.width;
       const m = plane(stormT, w, h, { fog: false }); m.position.set(ox, 0.6 + orr() * 1.6, -0.02); m.renderOrder = 42;
@@ -489,7 +490,7 @@ async function build() {
     k++; ox += 11 + orr() * 6;
   }
   // keep gifts clear of obstacles
-  for (const xs of [STORM_A + 9, STORM_A + 26]) {
+  for (const xs of CFG.obstacles ? [STORM_A + 9, STORM_A + 26] : []) {
     if (obstacles.some((o) => Math.abs(o.position.x - xs) < 4)) continue;
     const w = 1.8 + orr() * 0.6, h = w * stormI.height / stormI.width;
     const m = plane(stormT, w, h, { fog: false }); m.position.set(xs, -0.6 + orr() * 2.6, -0.02); m.renderOrder = 42;
@@ -643,7 +644,7 @@ function update(dt) {
   const t = S.t;
   let camV = 0.08;
   if (S.phase === 'intro') camV = SPEED * 0.35;
-  else if (S.phase === 'play') camV = SPEED * (1 - 0.2 * S.sf) * (1 + 0.06 * S.sf * Math.sin(S.t * 2.3));
+  else if (S.phase === 'play') camV = SPEED * (1 - 0.1 * S.sf);
   else if (S.phase === 'arrive') camV = SPEED * Math.max(0, 1 - S.arriveT / 3.2);
   else if (S.phase === 'fail') camV = SPEED * Math.max(0, 1 - S.failT / 1.2);
   S.camX += camV * dt;
@@ -671,7 +672,7 @@ function update(dt) {
   S.flash = Math.max(0, S.flash - dt * 2.6);
   $('flash').style.opacity = (S.flash > 0.5 ? (Math.random() < 0.5 ? S.flash : S.flash * 0.3) : S.flash * 0.4) * 0.55;
   S.gustT -= dt;
-  if (S.gustT <= 0) { S.gustT = 1 + Math.random() * 1.4; S.gust = (Math.random() * 2 - 1.15) * 2.8; if (sf > 0.5 && S.phase === 'play' && Math.abs(S.gust) > 2.3) toast(tr(T.gust)); }
+  if (S.gustT <= 0) { S.gustT = 1 + Math.random() * 1.4; S.gust = (Math.random() * 2 - 1.15) * 2.8; }
   wind(sf);
   // flight physics: hold to rise, release to glide down; touching the cloud sea = lost
   const top = W.visH * 0.38, floor = -W.visH * 0.33;
@@ -681,7 +682,7 @@ function update(dt) {
     S.y += (0.6 + Math.sin(t * 0.9) * 0.15 - S.y) * Math.min(1, dt * 2); S.vy = 0;
     if (S.hold) S.grace = 0;
   } else if (S.phase === 'play') {
-    S.vy += (S.hold ? 6.4 * (1 - 0.1 * sf) : -4.3 * (1 + 0.05 * sf)) * dt + S.gust * sf * 0.85 * dt;
+    S.vy += (S.hold ? 6.4 : -4.3) * dt + S.gust * sf * 0.35 * dt;
     S.vy = Math.max(-2.6, Math.min(2.6, S.vy));
     S.y += S.vy * dt;
     if (S.y > top) { S.y = top; S.vy = Math.min(0, S.vy); }
