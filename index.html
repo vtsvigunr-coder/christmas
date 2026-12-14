@@ -37,9 +37,14 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .brand{font:500 22px 'Inter Tight',system-ui,sans-serif;text-align:center}
 .right{display:flex;justify-content:flex-end;gap:16px;align-items:center;font:14px 'Inter Tight',system-ui,sans-serif;letter-spacing:.01em}
 .right button{text-transform:none;opacity:.85;min-height:36px;padding:0 4px}
-.right button[aria-pressed=true]{opacity:1;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;text-decoration-thickness:1px;transition:text-decoration-color .25s}
-.right button[aria-pressed=true]:hover{text-decoration-color:currentColor}
-.right button[aria-pressed=false]{text-decoration:line-through;text-decoration-thickness:1px;opacity:.6}
+.right button{border-bottom:1px solid currentColor;min-height:0;padding:2px 1px 3px}
+.right button[aria-pressed=false]{opacity:.6}
+.right button[aria-pressed=false] .roll>span{text-decoration:line-through;text-decoration-thickness:1px}
+.roll{display:inline-grid;overflow:hidden;vertical-align:bottom;line-height:1.25}
+.roll>span{grid-area:1/1;transition:transform .5s cubic-bezier(.7,0,.2,1)}
+.roll>span+span{transform:translateY(110%)}
+button:hover .roll>span:first-child,.ringbtn:hover .roll>span:first-child{transform:translateY(-110%)}
+button:hover .roll>span+span,.ringbtn:hover .roll>span+span{transform:none}
 .shadow{text-shadow:0 1px 18px rgba(5,10,30,.55)}
 
 /* screens */
@@ -48,8 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .intro .lead-title{font:italic 300 clamp(24px,3.8vw,40px)/1 'Inter Tight',system-ui,sans-serif;margin:0}
 .intro h1{font:300 clamp(54px,11vw,120px)/1 'Inter Tight',system-ui,sans-serif;letter-spacing:-.03em;margin:4px 0 18px}
 .intro p{max-width:430px;margin:0 auto 28px;font-size:clamp(16px,1.6vw,19px);line-height:1.5}
-.link{font:500 clamp(16px,1.5vw,18px) 'Inter Tight',system-ui,sans-serif;letter-spacing:.01em;text-transform:none;padding:10px 4px;min-height:44px;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:7px;text-decoration-thickness:1px;transition:text-decoration-color .25s}
-.link:hover{text-decoration-color:currentColor}
+.link{font:500 clamp(16px,1.5vw,18px) 'Inter Tight',system-ui,sans-serif;letter-spacing:.01em;text-transform:none;padding:4px 1px 5px;border-bottom:1px solid currentColor}
 .link:focus-visible,.right button:focus-visible,.edit button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
 
 .hint{position:fixed;left:50%;bottom:max(36px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:8px;z-index:10;transition:opacity .8s;pointer-events:none}
@@ -78,8 +82,7 @@ html.force-land body{position:fixed;top:0;left:0;transform-origin:top left;trans
 .ringbtn .ring{width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;position:relative}
 .ringbtn .ring::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:#fff;animation:spin 2.4s linear infinite}
 .ringbtn .key{width:28px;height:8px;border:1px solid #fff;border-radius:2px}
-.ringbtn em{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:6px;text-decoration-thickness:1px;transition:text-decoration-color .25s}
-.ringbtn:hover em{text-decoration-color:currentColor}
+.ringbtn em{border-bottom:1px solid currentColor;padding-bottom:3px}
 .small .intro .phrase{font-size:28px;top:56%}
 .small .ringbtn{bottom:14px;font-size:15px}
 .small .ringbtn .ring{width:46px;height:46px}
@@ -132,7 +135,7 @@ html.force-land body{position:fixed;top:0;left:0;transform-origin:top left;trans
 .small .end{padding-top:64px}
 .small .end h2{font-size:38px}
 .small .end .sub{font-size:17px;margin-bottom:14px}
-.small .link{font-size:15px;min-height:40px}
+.small .link{font-size:15px}
 .small .callout{font-size:24px;left:34%;top:66%}
 .small .top{padding-top:12px}
 .small .greet{place-items:center;padding-top:44px}
@@ -448,7 +451,7 @@ async function build() {
   // clouds at many depths
   const tA = prep(cA), tB = prep(cB), rnd = mulberry(7);
   const aA = cA.width / cA.height, aB = cB.width / cB.height;
-  const addCloud = (x, y, z, w, t, asp, op) => { const m = plane(t, w, w / asp, { opacity: op }); m.position.set(x, y, z); m.userData.base = y; m.userData.ph = rnd() * 6; m.renderOrder = Math.round(z); scene.add(m); clouds.push(m); };
+  const addCloud = (x, y, z, w, t, asp, op) => { t = tB; asp = aB; const m = plane(t, w, w / asp, { opacity: op }); m.material.side = THREE.DoubleSide; if (rnd() < 0.5) m.scale.x = -1; m.position.set(x, y, z); m.userData.base = y; m.userData.ph = rnd() * 6; m.renderOrder = Math.round(z); scene.add(m); clouds.push(m); };
   for (let i = 0; i < 70; i++) addCloud(-30 + rnd() * (L + 90), -9 + rnd() * 7, -60 + rnd() * 40, 22 + rnd() * 26, rnd() < 0.5 ? tB : tA, rnd() < 0.5 ? aB : aA, 0.9);
   for (let i = 0; i < 60; i++) addCloud(-20 + rnd() * (L + 50), -5.6 + rnd() * 2.2, -22 + rnd() * 14, 9 + rnd() * 10, rnd() < 0.6 ? tB : tA, rnd() < 0.6 ? aB : aA, 0.95);
   for (let i = 0; i < 18; i++) addCloud(rnd() * (L + 10), -0.5 + rnd() * 3.5, -7 + rnd() * 3, 3 + rnd() * 4, tA, aA, 0.45);
@@ -518,11 +521,11 @@ async function build() {
   blizzard = makePoints(2600, 0.2, 0xe8eeff, THREE.NormalBlending);
   { const bp = blizzard.geometry.attributes.position, u = blizzard.userData;
     for (let i = 0; i < bp.count; i++) { bp.setXYZ(i, Math.random() * 50 - 25, Math.random() * 14 - 7, -6 + Math.random() * 14); u.vel[i * 3] = 9 + Math.random() * 9; u.vel[i * 3 + 1] = 1 + Math.random() * 2.5; u.life[i] = Math.random(); } }
-  snow = makePoints(2600, 0.22, 0xffffff, THREE.NormalBlending);
+  snow = makePoints(4600, 0.22, 0xffffff, THREE.NormalBlending);
   const sp = snow.geometry.attributes.position, sa = snow.geometry.attributes.alpha;
   for (let i = 0; i < sp.count; i++) {
     sp.setXYZ(i, Math.random() * 50 - 25, Math.random() * 16 - 8, -18 + Math.random() * 25);
-    sa.setX(i, 0.45 + Math.random() * 0.5);
+    sa.setX(i, 0.5 + Math.random() * 0.5);
     snow.userData.vel[i * 3] = 0.2 + Math.random() * 0.4; snow.userData.vel[i * 3 + 1] = 0.45 + Math.random() * 0.55;
   }
 }
@@ -617,6 +620,7 @@ function layout() {
 }
 function resize() {
   const [w, h] = layout();
+  requestAnimationFrame(fit);
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.position.z = w / h < 1 ? 10 * Math.min(1.9, 1.15 / (w / h)) : 10;
@@ -932,13 +936,13 @@ function showEnd() {
   $('eLead').textContent = tr(T.eLead);
   $('eTitle').textContent = tr(T.eTitle, { n: cargo.length });
   $('eSub').textContent = tr(T.eSub, { t: S.total });
-  show('end', true);
+  show('end', true); fit();
 }
 function showFail() {
   $('fLead').textContent = tr(T.fLead);
   $('fTitle').textContent = tr(S.failKind === 'fall' ? T.fTitleFall : T.fTitleCrash);
   $('fSub').textContent = tr(T.fSub);
-  show('fail', true);
+  show('fail', true); fit();
 }
 function openGreeting() {
   show('end', false); if ($('edit')) $('edit').hidden = true;
@@ -976,6 +980,7 @@ async function writeGreeting() {
   d = splitChars(l2, g.t2 || '', d + 0.1, 0.05);
   d = splitWords($('gMsg'), g.msg || '', d + 0.3, 0.07);
   d = splitChars($('gSig'), g.sig || '', d + 0.3, 0.04);
+  fit();
   setTimeout(() => $('gAfter').classList.add('show'), (d + 1) * 1000);
   for (let k = 0; k < 120; k++) setTimeout(() => emit(sparks, S.camX - W.visW / 2 + Math.random() * W.visW, -W.visH / 2 + Math.random() * W.visH, 1, (Math.random() - 0.5) * 0.3, 0.25 + Math.random() * 0.4, 0, 2 + Math.random() * 2), k * 60);
 }
@@ -1049,12 +1054,29 @@ if (editMode) {
 }
 
 /* ================= TEXT + BOOT ================= */
+function label(el, text) {
+  el.textContent = '';
+  const r = document.createElement('span'); r.className = 'roll';
+  const a = document.createElement('span'), b = document.createElement('span');
+  a.textContent = b.textContent = text; b.setAttribute('aria-hidden', 'true');
+  r.append(a, b); el.appendChild(r);
+}
+/* phones: scale a screen down when it is taller than the space it has */
+function fit() {
+  const H = document.body.clientHeight || innerHeight;
+  for (const id of ['end', 'fail', 'greet']) {
+    const sec = $(id), el = sec && sec.firstElementChild; if (!el) continue;
+    el.style.transform = '';
+    const top = parseFloat(getComputedStyle(sec).paddingTop) || 0, room = H - top - (id === 'greet' ? 70 : 24), h = el.scrollHeight;
+    if (h > room) { el.style.transformOrigin = id === 'greet' ? '50% 50%' : '50% 0'; el.style.transform = 'scale(' + Math.max(0.5, room / h).toFixed(3) + ')'; }
+  }
+}
 function texts() {
   $('brand').textContent = CFG.brand; $('brand').style.visibility = CFG.brand ? '' : 'hidden';
-  $('iPhrase').innerHTML = tr(T.phrase); $('startText').textContent = tr(touch ? T.startTouch : T.start);
+  $('iPhrase').innerHTML = tr(T.phrase); label($('startText'), tr(touch ? T.startTouch : T.start));
   $('lGifts').textContent = tr(T.gifts); $('rotText').textContent = tr(T.rotate);
   $('hintText').textContent = tr(touch ? T.holdTouch : T.hold);
-    $('openBtn').textContent = tr(T.open); $('againBtn').textContent = tr(T.again); $('snd').textContent = tr(T.sound); $('retryBtn').textContent = tr(T.retry);
+    label($('openBtn'), tr(T.open)); label($('againBtn'), tr(T.again)); label($('snd'), tr(T.sound)); label($('retryBtn'), tr(T.retry));
   if (S.phase === 'end') showEnd();
   if (S.phase === 'fail' && !$('fail').classList.contains('hide')) showFail();
 }
