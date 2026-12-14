@@ -69,7 +69,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #rotate{position:fixed;inset:0;z-index:40;display:none;place-items:center;text-align:center;background:#0b1430;padding:24px}
 #rotate svg{width:64px;height:64px;margin-bottom:18px;animation:tilt 2.4s ease-in-out infinite}
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
-@media (orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
+html.force-land body{position:fixed;top:0;left:0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
 /* end + greeting */
 .end{place-items:start center;padding-top:max(90px,13vh)}
 .end h2{font:300 clamp(40px,7vw,76px)/1 'Inter Tight',system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 14px}
@@ -540,8 +540,17 @@ function startReindeerVideo() {
 }
 
 /* ================= LOOP ================= */
+/* phones held upright: show the game turned sideways right away */
+const coarse = matchMedia('(pointer: coarse)');
+function layout() {
+  const f = coarse.matches && innerHeight > innerWidth;
+  document.documentElement.classList.toggle('force-land', f);
+  document.body.style.width = f ? innerHeight + 'px' : '';
+  document.body.style.height = f ? innerWidth + 'px' : '';
+  return f ? [innerHeight, innerWidth] : [innerWidth, innerHeight];
+}
 function resize() {
-  const w = innerWidth, h = innerHeight;
+  const [w, h] = layout();
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.position.z = w / h < 1 ? 10 * Math.min(1.9, 1.15 / (w / h)) : 10;
@@ -559,12 +568,10 @@ function resize() {
 }
 
 let last = performance.now();
-const portraitMQ = matchMedia('(orientation: portrait) and (pointer: coarse)');
+
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  const portrait = portraitMQ.matches;
-  if (portrait && S.phase === 'play') S.hold = false;
-  if (!portrait) { S.t += dt; if (rig) update(dt); }
+  S.t += dt; if (rig) update(dt);
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -835,7 +842,15 @@ function resetRun() {
   S.camX = 0; S.y = 0.6; S.vy = 0; S.inv = 0; S.arriveT = 0; S.failT = 0;
   $('count').textContent = 0;
 }
+function tryLandscape() {
+  if (!coarse.matches || innerHeight <= innerWidth) return;
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) return;
+  try { Promise.resolve(req.call(el)).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape')).catch(() => {}); } catch {}
+}
 function startGame() {
+  tryLandscape();
   show('intro', false); show('fail', false); show('greet', false); show('end', false);
   $('gl').classList.remove('blur');
   resetRun();
@@ -973,7 +988,7 @@ function texts() {
 }
 texts();
 $('snd').setAttribute('aria-pressed', true);
-addEventListener('resize', resize);
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200));
 resize();
 requestAnimationFrame(frame);
 
