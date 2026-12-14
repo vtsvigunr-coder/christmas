@@ -92,11 +92,15 @@ html.force-land body{position:fixed;top:0;left:0;transform-origin:top left;trans
 .startlink{position:absolute;left:6vw;bottom:9vh;display:inline-flex;gap:10px;align-items:center;padding:0 0 5px;border-bottom:1px solid currentColor;font:500 16px 'Zalando Sans','Inter Tight',system-ui,sans-serif}
 .startlink .arr{transition:transform .35s ease}
 .startlink:hover .arr{transform:translateX(4px)}
-.callout{left:6vw!important;top:auto!important;bottom:9vh;transform:none!important;text-align:left!important;width:min(88vw,620px)!important;font:400 clamp(22px,2.6vw,38px)/1.08 'Zalando Sans','Inter Tight',system-ui,sans-serif!important;letter-spacing:-.03em}
+.callout{left:50%!important;top:auto!important;bottom:24vh;transform:translate(-50%,0)!important;text-align:center!important;width:min(88vw,620px)!important;transition:opacity .9s ease,transform .9s cubic-bezier(.2,.7,.2,1)!important;font:400 clamp(22px,2.6vw,38px)/1.08 'Zalando Sans','Inter Tight',system-ui,sans-serif!important;letter-spacing:-.03em}
 #hint{display:none!important}
+.intro{transition:opacity .6s ease}
+.intro .phrase,.intro .startlink{transition:transform .6s ease}
+.intro.hide .phrase,.intro.hide .startlink{transform:translateY(10px)}
+.callout.hide{transform:translate(-50%,14px)!important}
 .small .intro .phrase{font-size:26px;bottom:76px;top:auto}
 .small .startlink{bottom:34px;font-size:15px}
-.small .callout{font-size:20px!important;bottom:44px}
+.small .callout{font-size:21px!important;bottom:22vh}
 .tall .intro .phrase{top:auto}
 /* end + greeting */
 .end{place-items:start center;padding-top:max(90px,13vh)}
@@ -954,7 +958,7 @@ function startGame() {
   resetRun();
   S.phase = 'play'; S.inv = 0; S.grace = 4.2; S.inStorm = false; S.sf = 0;
   $('top').classList.add('show'); $('prog').classList.add('show');
-  show('hint', true); callout(tr(touch ? T.calloutTouch : T.callout), 4200);
+  show('hint', true); setTimeout(() => { if (S.phase === 'play') callout(tr(touch ? T.calloutTouch : T.callout), 3600); }, 650);
   if (sound && music) { music.volume = 0.55; music.play().catch(() => {}); }
 }
 function showEnd() {
