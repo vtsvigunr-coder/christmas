@@ -341,8 +341,9 @@ function moonLogoSky(img) {
   x.drawImage(img, 0, 0, c.width, c.height);
   const cx = MX * c.width, cy = MY * c.height, r = MR * c.width;
   // 1) moon disc texture, kept aside
-  const m = document.createElement('canvas'); m.width = m.height = Math.ceil(r * 2.2);
-  m.getContext('2d').drawImage(c, cx - r * 1.1, cy - r * 1.1, r * 2.2, r * 2.2, 0, 0, m.width, m.height);
+  // only the inner part of the disc, so every slice of the logo is filled with moon surface (no sky)
+  const q = r * 0.9, m = document.createElement('canvas'); m.width = m.height = Math.ceil(q * 2);
+  m.getContext('2d').drawImage(c, cx - q, cy - q, q * 2, q * 2, 0, 0, m.width, m.height);
   // 2) hide the round moon with a soft patch of nearby sky
   const pr = r * 1.7, patch = document.createElement('canvas'); patch.width = patch.height = Math.ceil(pr * 2);
   const px = patch.getContext('2d');
@@ -352,7 +353,7 @@ function moonLogoSky(img) {
   px.fillStyle = g; px.fillRect(0, 0, pr * 2, pr * 2);
   x.drawImage(patch, cx - pr, cy - pr);
   // 3) the logo, filled with the moon's texture, with a soft moonlight glow
-  const [bx, by, bs] = LOGO.box, size = r * 2.5, k = size / bs;
+  const [bx, by, bs] = LOGO.box, size = r * 2.15, k = size / bs;
   const path = new Path2D(); for (const d of LOGO.paths) path.addPath(new Path2D(d));
   x.save(); x.translate(cx - size / 2 - bx * k, cy - size / 2 - by * k); x.scale(k, k);
   x.shadowColor = 'rgba(205,220,255,0.85)'; x.shadowBlur = r * 0.9; x.fillStyle = 'rgba(235,240,255,0.55)'; x.fill(path);
