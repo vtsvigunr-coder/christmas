@@ -59,7 +59,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .hint em{font-size:17px}
 .hint.hide{opacity:0}
 @keyframes spin{to{transform:rotate(360deg)}}
-.callout{position:fixed;left:50%;top:56%;transform:translate(-50%,-50%);font:italic 300 clamp(24px,3vw,36px)/1.2 'Inter Tight',system-ui,sans-serif;text-align:center;z-index:9;transition:opacity 1s;pointer-events:none}
+.callout{position:fixed;left:30%;top:63%;transform:translate(-50%,-50%);width:min(70vw,720px);font:italic 300 clamp(28px,3.6vw,54px)/1.12 'Inter Tight',system-ui,sans-serif;letter-spacing:-.02em;text-align:center;z-index:9;transition:opacity 1s;pointer-events:none}
 .callout.hide{opacity:0}
 .prog{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(220px,40vw);height:1px;background:rgba(255,255,255,.35);z-index:10;opacity:0;transition:opacity 1s}
 .prog i{display:block;height:100%;width:0;background:#fff}
@@ -71,6 +71,18 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 #rotate svg{width:64px;height:64px;margin-bottom:18px;animation:tilt 2.4s ease-in-out infinite}
 @keyframes tilt{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 html.force-land body{position:fixed;top:0;left:0;transform-origin:top left;transform:rotate(90deg) translateY(-100%)}
+/* Cartier-like phrases */
+.intro{display:block;cursor:pointer}
+.intro .phrase{max-width:none;position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);margin:0;width:min(92vw,900px);font:italic 300 clamp(32px,4.4vw,64px)/1.12 'Inter Tight',system-ui,sans-serif;letter-spacing:-.02em;text-align:center}
+.ringbtn{position:absolute;left:50%;bottom:max(36px,env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:10px;padding:0;font:italic 300 19px 'Inter Tight',system-ui,sans-serif}
+.ringbtn .ring{width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.55);display:grid;place-items:center;position:relative}
+.ringbtn .ring::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1px solid transparent;border-top-color:#fff;animation:spin 2.4s linear infinite}
+.ringbtn .key{width:28px;height:8px;border:1px solid #fff;border-radius:2px}
+.ringbtn em{text-decoration:underline;text-decoration-color:transparent;text-underline-offset:6px;text-decoration-thickness:1px;transition:text-decoration-color .25s}
+.ringbtn:hover em{text-decoration-color:currentColor}
+.small .intro .phrase{font-size:28px;top:56%}
+.small .ringbtn{bottom:14px;font-size:15px}
+.small .ringbtn .ring{width:46px;height:46px}
 /* end + greeting */
 .end{place-items:start center;padding-top:max(90px,13vh)}
 .end h2{font:300 clamp(40px,7vw,76px)/1 'Inter Tight',system-ui,sans-serif;letter-spacing:-.02em;margin:6px 0 14px}
@@ -121,7 +133,7 @@ html.force-land body{position:fixed;top:0;left:0;transform-origin:top left;trans
 .small .end h2{font-size:38px}
 .small .end .sub{font-size:17px;margin-bottom:14px}
 .small .link{font-size:15px;min-height:40px}
-.small .callout{font-size:22px}
+.small .callout{font-size:24px;left:34%;top:66%}
 .small .top{padding-top:12px}
 .small .greet{place-items:center;padding-top:44px}
 </style>
@@ -147,12 +159,8 @@ html.force-land body{position:fixed;top:0;left:0;transform-origin:top left;trans
 </header>
 
 <section class="screen intro shadow hide" id="intro">
-  <div>
-    <p class="lead-title" id="iLead"></p>
-    <h1 id="iTitle">Journey</h1>
-    <p id="iText"></p>
-    <button class="link" id="startBtn" type="button"></button>
-  </div>
+  <p class="phrase" id="iPhrase"></p>
+  <button class="ringbtn" id="startBtn" type="button"><span class="ring"><span class="key"></span></span><em id="startText"></em></button>
 </section>
 
 <div class="callout shadow hide" id="callout"></div>
@@ -245,33 +253,34 @@ const CFG = {
     sig: 'With warmth, from all of us',
   },
   languages: ['en', 'ru'],
-  obstacles: false,          // storm clouds and icy peaks on the path (off = simple path)
+  obstacles: false,
+  storm: false,              // snowstorm stretch on the route
+  giftCount: 7,          // storm clouds and icy peaks on the path (off = simple path)
 };
 const T = {
-  lead: { en: 'The magical Christmas', ru: 'Волшебное рождественское' },
-  title: { en: 'Journey', ru: 'Путешествие' },
-  text: { en: "Guide Santa's sleigh above the clouds, fill it with gifts on the way and land on the roof of the house where Christmas is waiting. A snowstorm waits on the way.", ru: 'Проведите сани Санты над облаками, наполните их подарками и посадите их на крышу дома, где ждут Рождество. По пути вас ждёт снежная буря.' },
-  start: { en: 'Start your journey', ru: 'Начать путешествие' },
+  phrase: { en: 'Gather the gifts<br>and bring Christmas<br>to the house in the snow', ru: 'Соберите подарки<br>и привезите Рождество<br>в заснеженный дом' },
+  start: { en: 'Press space', ru: 'Нажмите пробел' },
+  startTouch: { en: 'Tap to begin', ru: 'Коснитесь, чтобы начать' },
   gifts: { en: 'Gifts', ru: 'Подарки' },
   hold: { en: 'Press space', ru: 'Нажмите пробел' },
   holdTouch: { en: 'Hold the screen', ru: 'Удерживайте экран' },
-  callout: { en: 'Hold space<br>to keep the sleigh in the air', ru: 'Удерживайте пробел,<br>чтобы сани не падали' },
-  calloutTouch: { en: 'Hold the screen<br>to keep the sleigh in the air', ru: 'Удерживайте экран,<br>чтобы сани не падали' },
+  callout: { en: 'Press space<br>to control your altitude', ru: 'Удерживайте пробел,<br>чтобы набрать высоту' },
+  calloutTouch: { en: 'Hold the screen<br>to control your altitude', ru: 'Удерживайте экран,<br>чтобы набрать высоту' },
   ouch: { en: 'A gift fell out', ru: 'Подарок выпал' },
   eLead: { en: 'Santa has landed', ru: 'Санта приземлился' },
   eTitle: { en: '{n} gifts', ru: 'Подарков: {n}' },
-  eSub: { en: 'brought out of {t}', ru: 'довезено из {t}' },
+  eSub: { en: 'delivered out of {t}', ru: 'доставлено из {t}' },
   open: { en: 'Open your greeting', ru: 'Открыть поздравление' },
-  fLead: { en: 'The journey was interrupted', ru: 'Путешествие прервалось' },
-  fTitleFall: { en: 'Lost in the clouds', ru: 'Сани утонули в облаках' },
-  fTitleCrash: { en: 'Caught by the storm', ru: 'Сани попали в бурю' },
-  fSub: { en: 'Hold to rise, release to glide down.', ru: 'Держите, чтобы подняться, отпустите, чтобы снижаться.' },
-  retry: { en: 'Try again', ru: 'Попробовать ещё раз' },
+  fLead: { en: 'The sleigh slipped into the clouds', ru: 'Сани ушли в облака' },
+  fTitleFall: { en: 'Try once more', ru: 'Ещё одна попытка' },
+  fTitleCrash: { en: 'Try once more', ru: 'Ещё одна попытка' },
+  fSub: { en: 'Hold to rise, let go to glide', ru: 'Держите, чтобы подняться, отпустите, чтобы плавно снижаться' },
+  retry: { en: 'Fly again', ru: 'Лететь снова' },
   from: { en: 'A message from {team}', ru: 'Послание от {team}' },
   again: { en: 'Fly again', ru: 'Пролететь ещё раз' },
   sound: { en: 'Sound', ru: 'Звук' },
-  storm: { en: 'A snowstorm is coming<br>hold steady', ru: 'Начинается буря,<br>держите курс' },
-  calm: { en: 'The storm is over', ru: 'Буря позади' },
+  storm: { en: 'A snowstorm ahead<br>hold your course', ru: 'Впереди метель,<br>держите курс' },
+  calm: { en: 'The sky clears<br>Christmas is near', ru: 'Небо прояснилось,<br>Рождество уже близко' },
   gust: { en: 'Gust of wind', ru: 'Порыв ветра' },
   rotate: { en: 'Turn your phone sideways to play', ru: 'Поверните телефон горизонтально' },
 };
@@ -410,7 +419,7 @@ function emit(P, x, y, z, vx, vy, vz, life = 1) {
 }
 
 /* ================= WORLD ================= */
-const L = 96, SPEED = 2.6;
+const L = 80, SPEED = 2.6;
 const SW = 0.82;                     // sleigh plane width (world units): small, like the Cartier airship
 const SH = SW * 752 / 1344;
 const GIFT = 0.3;                    // gift size on the path
@@ -460,13 +469,8 @@ async function build() {
   giftTex = giftI.map((i) => tex(i));
   const gr = mulberry(31);
   let gx = 12, gi = 0;
-  while (gx < L - 10) {
-    const two = gr() < 0.3;
-    const y1 = -1.6 + gr() * 3.6;
-    addGift(gx, y1, gi++ % giftTex.length);
-    if (two) addGift(gx + 1.4 + gr() * 0.8, Math.max(-1.8, Math.min(2.1, y1 + (gr() < 0.5 ? -1 : 1) * (0.9 + gr() * 0.6))), gi++ % giftTex.length);
-    gx += 6.5 + gr() * 3.5;
-  }
+  const n = CFG.giftCount, step = (L - 22) / (n - 1);
+  for (let i = 0; i < n; i++) addGift(gx + i * step + (gr() - 0.5) * 2, -1.4 + gr() * 3.2, gi++ % giftTex.length);
   S.total = gifts.length;
 
   // obstacles: storm clouds (air) and icy spires (from below)
@@ -655,19 +659,21 @@ function update(dt) {
   camera.position.x = S.camX + (Math.random() - 0.5) * shake; camera.position.y = camY + Math.sin(t * 0.3) * 0.04 + (Math.random() - 0.5) * shake;
   camera.lookAt(S.camX, camera.position.y, 0);
   const prog = Math.min(1, Math.max(0, S.camX / (L + 4)));
-  sky.position.x = S.camX + (0.5 - prog) * sky.userData.pan * 0.96 - 0.02 * sky.userData.pan * Math.sin(t * 0.05);
+  { const sw = sky.scale.x, hv = Math.min(0.5, (sw - sky.userData.pan) / (2 * sw));
+    const uc = Math.min(1 - hv, Math.max(hv, 0.6 + 0.13 * prog));   // the moon (u = 0.83) drifts from the right edge toward the middle
+    sky.position.x = S.camX - (uc - 0.5) * sw; }
   sky.position.y = camera.position.y * 0.82 + 0.5;
 
   // storm stretch of the route: weather turns, wind gusts, lightning
   const ramp = (a, b, x) => Math.min(1, Math.max(0, (x - a) / (b - a)));
-  const sfT = S.phase === 'greet' || S.phase === 'end' ? 0 : ramp(STORM_A - 6, STORM_A, S.camX) * (1 - ramp(STORM_B, STORM_B + 8, S.camX));
+  const sfT = !CFG.storm || S.phase === 'greet' || S.phase === 'end' ? 0 : ramp(STORM_A - 6, STORM_A, S.camX) * (1 - ramp(STORM_B, STORM_B + 8, S.camX));
   S.sf += (sfT - S.sf) * Math.min(1, dt * 2);
   const sf = S.sf;
   $('storm').style.opacity = Math.min(1, sf * 1.05).toFixed(3);
   scene.fog.near = 30 - sf * 27; scene.fog.far = 120 - sf * 96;
   scene.fog.color.setRGB(0.10 + sf * 0.12, 0.16 + sf * 0.1, 0.32 - sf * 0.06);
-  if (S.phase === 'play' && sf > 0.4 && !S.inStorm) { S.inStorm = true; callout(tr(T.storm), 2600); }
-  if (S.phase === 'play' && sf < 0.2 && S.inStorm && S.camX > STORM_B) { S.inStorm = false; callout(tr(T.calm), 1800); }
+  if (S.phase === 'play' && sf > 0.4 && !S.inStorm) { S.inStorm = true; callout(tr(T.storm), 3000); }
+  if (S.phase === 'play' && sf < 0.2 && S.inStorm && S.camX > STORM_B) { S.inStorm = false; callout(tr(T.calm), 2600); }
   if (sf > 0.3 && !reduced && Math.random() < dt * 0.35 * sf) S.flash = 1;
   S.flash = Math.max(0, S.flash - dt * 2.6);
   $('flash').style.opacity = (S.flash > 0.5 ? (Math.random() < 0.5 ? S.flash : S.flash * 0.3) : S.flash * 0.4) * 0.55;
@@ -995,7 +1001,7 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') S.hold = false; });
 
-$('startBtn').onclick = startGame;
+$('intro').onclick = () => { if (S.phase === 'intro') startGame(); };
 $('retryBtn').onclick = startGame;
 $('openBtn').onclick = openGreeting;
 $('againBtn').onclick = startGame;
@@ -1045,7 +1051,7 @@ if (editMode) {
 /* ================= TEXT + BOOT ================= */
 function texts() {
   $('brand').textContent = CFG.brand; $('brand').style.visibility = CFG.brand ? '' : 'hidden';
-  $('iLead').textContent = tr(T.lead); $('iTitle').textContent = tr(T.title); $('iText').textContent = tr(T.text); $('startBtn').textContent = tr(T.start);
+  $('iPhrase').innerHTML = tr(T.phrase); $('startText').textContent = tr(touch ? T.startTouch : T.start);
   $('lGifts').textContent = tr(T.gifts); $('rotText').textContent = tr(T.rotate);
   $('hintText').textContent = tr(touch ? T.holdTouch : T.hold);
     $('openBtn').textContent = tr(T.open); $('againBtn').textContent = tr(T.again); $('snd').textContent = tr(T.sound); $('retryBtn').textContent = tr(T.retry);
